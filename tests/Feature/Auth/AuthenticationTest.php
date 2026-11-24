@@ -21,7 +21,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {
