@@ -18,13 +18,18 @@ class PostController extends Controller
     /** Length of post_views.user_agent. */
     private const int USER_AGENT_LENGTH = 255;
 
+    /** Relations every post card renders. */
+    private const array CARD_RELATIONS = ['user', 'categories'];
+
     public function home(): View
     {
         $latestPost = Post::published()
+            ->with(self::CARD_RELATIONS)
             ->orderByDesc('published_at')
             ->first();
 
         $popularPosts = Post::published()
+            ->with(self::CARD_RELATIONS)
             ->withCount(['votes as upvote_count' => fn (Builder $votes) => $votes->where('is_upvote', true)])
             ->orderByDesc('upvote_count')
             ->orderByDesc('published_at')
@@ -39,6 +44,7 @@ class PostController extends Controller
 
         if ($recommendedPosts->isEmpty()) {
             $recommendedPosts = Post::published()
+                ->with(self::CARD_RELATIONS)
                 ->withCount('views')
                 ->when($user, fn (Builder $posts, User $user) => $this->notVotedBy($posts, $user))
                 ->orderByDesc('views_count')
@@ -56,6 +62,7 @@ class PostController extends Controller
     private function recommendedFor(User $user): Collection
     {
         return Post::published()
+            ->with(self::CARD_RELATIONS)
             ->whereHas('categories.posts.votes', fn (Builder $votes) => $votes
                 ->where('user_id', $user->id)
                 ->where('is_upvote', true))
@@ -107,7 +114,7 @@ class PostController extends Controller
     {
         $posts = $category->posts()
             ->published()
-            ->with(['user', 'categories'])
+            ->with(self::CARD_RELATIONS)
             ->orderByDesc('published_at')
             ->paginate(10);
 
