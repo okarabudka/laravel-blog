@@ -17,5 +17,5 @@ test('new users can register', function () {
     ]);
 
     assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
 });
