@@ -25,7 +25,7 @@ the most upvotes and recommendations. Signed-in readers get posts from categorie
 viewed ones. Category pages are paginated, posts link to their real neighbours, and every visit is counted.
 
 **Voting and comments without page reloads.** Livewire components handle upvotes and downvotes, new comments appear
-at once, and authors can delete their own comments.
+at once, and authors can delete their own comments. A reader can post five comments a minute; more get HTTP 429.
 
 **Authorization in one place.** `PostPolicy` hides unpublished posts (404) and lets admins preview drafts.
 `CommentPolicy` lets verified readers comment and authors or admins delete. The admin panel is open to the `admin`
