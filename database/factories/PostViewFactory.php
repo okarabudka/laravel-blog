@@ -17,7 +17,7 @@ class PostViewFactory extends Factory
     public function definition(): array
     {
         return [
-            'ip_address' => fake()->ipv4(),
+            'visitor_hash' => fake()->unique()->sha256(),
             'user_agent' => fake()->userAgent(),
             'post_id' => Post::factory(),
             'user_id' => null,

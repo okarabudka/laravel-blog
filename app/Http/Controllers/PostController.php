@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,14 @@ class PostController extends Controller
 {
     /** Length of post_views.user_agent. */
     private const int USER_AGENT_LENGTH = 255;
+
+    /** Cache key prefix of the daily salt for visitor hashes; the date is appended. */
+    private const string VISITOR_SALT_KEY = 'post-views:visitor-salt:';
+
+    private const int VISITOR_SALT_LENGTH = 40;
+
+    /** A day's salt must outlive the day; it is useless afterwards. */
+    private const int VISITOR_SALT_DAYS = 2;
 
     /** Relations every post card renders. */
     private const array CARD_RELATIONS = ['user', 'categories'];
@@ -99,15 +108,31 @@ class PostController extends Controller
 
         // Admin previews of drafts are not reader views.
         if ($post->isPublished()) {
-            PostView::create([
-                'ip_address' => $request->ip(),
+            PostView::upsert([
+                'visitor_hash' => $this->visitorHash($request),
                 'user_agent' => Str::limit((string) $request->userAgent(), self::USER_AGENT_LENGTH, ''),
                 'post_id' => $post->id,
                 'user_id' => $request->user()?->id,
-            ]);
+            ], ['post_id', 'visitor_hash'], ['updated_at']);
         }
 
         return view('post.view', compact('post', 'prev', 'next'));
+    }
+
+    /**
+     * Same for a visitor all day, unlinkable to the IP address once the day's random salt has expired.
+     */
+    private function visitorHash(Request $request): string
+    {
+        $saltKey = self::VISITOR_SALT_KEY.now()->toDateString();
+        Cache::add($saltKey, Str::random(self::VISITOR_SALT_LENGTH), now()->addDays(self::VISITOR_SALT_DAYS));
+
+        $user = $request->user();
+        $visitor = $user instanceof User
+            ? 'user:'.$user->id
+            : 'guest:'.$request->ip().'|'.$request->userAgent();
+
+        return hash_hmac('sha256', $visitor, Cache::string($saltKey));
     }
 
     public function byCategory(Category $category): View
