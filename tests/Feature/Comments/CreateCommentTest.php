@@ -7,6 +7,8 @@ use App\Models\Post;
 use App\Models\User;
 use Livewire\Livewire;
 
+use function Pest\Laravel\travel;
+
 function commentablePost(): Post
 {
     // The old code saved every comment as user 1, so make sure that is somebody else.
@@ -85,4 +87,55 @@ test('the comment list refreshes when a comment is created', function () {
 
     $list->dispatch('comment-created');
     $list->assertSee('Fresh comment');
+});
+
+test('a reader who comments too often gets 429 until the minute is over', function () {
+    $post = commentablePost();
+    $reader = User::factory()->create();
+
+    foreach (range(1, CommentCreate::COMMENTS_PER_MINUTE) as $i) {
+        Livewire::actingAs($reader)
+            ->test(CommentCreate::class, ['post' => $post])
+            ->set('comment', "Comment {$i}")
+            ->call('createComment')
+            ->assertHasNoErrors();
+    }
+
+    Livewire::actingAs($reader)
+        ->test(CommentCreate::class, ['post' => $post])
+        ->set('comment', 'One too many')
+        ->call('createComment')
+        ->assertStatus(429);
+
+    expect(Comment::count())->toBe(CommentCreate::COMMENTS_PER_MINUTE);
+
+    travel(61)->seconds();
+
+    Livewire::actingAs($reader)
+        ->test(CommentCreate::class, ['post' => $post])
+        ->set('comment', 'After a break')
+        ->call('createComment')
+        ->assertHasNoErrors();
+
+    expect(Comment::count())->toBe(CommentCreate::COMMENTS_PER_MINUTE + 1);
+});
+
+test('the comment limit applies per reader', function () {
+    $post = commentablePost();
+    $busy = User::factory()->create();
+
+    foreach (range(1, CommentCreate::COMMENTS_PER_MINUTE) as $i) {
+        Livewire::actingAs($busy)
+            ->test(CommentCreate::class, ['post' => $post])
+            ->set('comment', "Comment {$i}")
+            ->call('createComment');
+    }
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(CommentCreate::class, ['post' => $post])
+        ->set('comment', 'Somebody else')
+        ->call('createComment')
+        ->assertHasNoErrors();
+
+    expect(Comment::count())->toBe(CommentCreate::COMMENTS_PER_MINUTE + 1);
 });
