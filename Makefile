@@ -27,7 +27,7 @@ up: certs env ## Build and start containers, install dependencies, migrate and s
 	@grep -q '^APP_KEY=.\+' .env || $(EXEC) php artisan key:generate
 	$(EXEC) php artisan migrate --force
 	$(EXEC) php artisan db:seed --force
-	$(EXEC) php artisan storage:link
+	$(EXEC) php artisan storage:link --force
 	@source .env && echo "Blog: https://localhost:$${HTTPS_PORT:-8443}  Admin: /admin  Mailpit: http://localhost:$${MAILPIT_PORT:-8025}"
 
 down: ## Stop and remove containers (the database volume is kept)
