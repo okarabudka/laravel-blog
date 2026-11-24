@@ -31,7 +31,8 @@ class PostForm
                                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug((string) $state))),
                                 TextInput::make('slug')
                                     ->required()
-                                    ->maxLength(2048),
+                                    ->maxLength(255)
+                                    ->unique(ignoreRecord: true),
                             ]),
                         RichEditor::make('body')
                             ->required(),

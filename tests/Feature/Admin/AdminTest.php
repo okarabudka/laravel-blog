@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Posts\Pages\CreatePost;
+use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\Pages\ViewPost;
 use App\Filament\Resources\Posts\Widgets\PostOverview;
 use App\Filament\Resources\Users\Pages\CreateUser;
@@ -59,6 +60,37 @@ test('admins create a post with a slug from the title', function () {
     expect($post->slug)->toBe('hello-from-the-admin-panel')
         ->and($post->user_id)->toBe($admin->id)
         ->and($post->categories->pluck('id')->all())->toBe([$category->id]);
+});
+
+test('the admin panel rejects a slug another post already uses', function () {
+    $admin = admin();
+    Post::factory()->create(['slug' => 'taken']);
+
+    Livewire::actingAs($admin)
+        ->test(CreatePost::class)
+        ->fillForm([
+            'title' => 'Taken',
+            'slug' => 'taken',
+            'body' => '<p>Body</p>',
+            'active' => true,
+            'categories' => [Category::factory()->create()->id],
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['slug' => 'unique']);
+
+    expect(Post::count())->toBe(1);
+});
+
+test('a post keeps its own slug when it is edited', function () {
+    $post = Post::factory()->hasAttached(Category::factory())->create(['slug' => 'mine']);
+
+    Livewire::actingAs(admin())
+        ->test(EditPost::class, ['record' => $post->getRouteKey()])
+        ->fillForm(['title' => 'A new title', 'slug' => 'mine'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($post->fresh()?->title)->toBe('A new title');
 });
 
 test('the post view page shows views and votes', function () {

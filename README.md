@@ -105,7 +105,8 @@ If a port is taken, change `HTTP_PORT`, `HTTPS_PORT` or `MAILPIT_PORT` in `.env`
 - PHPUnit → Pest 4; Vite and Tailwind replaced by a plain stylesheet.
 - Fixed with regression tests: comment author, previous/next order, category page, empty home page,
   recommendations (drafts, duplicates, limit), `GROUP BY` on MariaDB, deleting posts and accounts with comments,
-  creating admin users, long user agents and HTML entities in excerpts.
+  creating admin users, long user agents, HTML entities in excerpts, N+1 queries on the post lists and duplicate
+  post slugs (now a unique index; the migration renames existing duplicates).
 
 ## Status
 
