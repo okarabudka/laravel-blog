@@ -90,8 +90,9 @@ If a port is taken, change `HTTP_PORT`, `HTTPS_PORT` or `MAILPIT_PORT` in `.env`
 - Filament 5 for the admin panel, Livewire 4 for voting and comments, spatie/laravel-permission for the admin role.
 - Controllers and Blade views for the public pages; Livewire components in `app/Livewire` talk to each other through
   the `comment-created` and `comment-deleted` events.
-- `Post::published()` is the single definition of "visible"; rankings use `withCount` and `whereHas` instead of
-  raw SQL, so they run the same on SQLite and MariaDB.
+- "Visible" means active with a publication time in the past: `Post::published()` applies it to queries,
+  `Post::isPublished()` to a loaded post, and `PostPolicy` builds on the latter. Rankings use `withCount` and
+  `whereHas` instead of raw SQL, so they run the same on SQLite and MariaDB.
 - Policies in `app/Policies` are found by naming convention.
 
 ### Upgrade notes
