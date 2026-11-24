@@ -13,7 +13,7 @@ class PostView extends Model
     use HasFactory;
 
     protected $fillable = [
-        'ip_address',
+        'visitor_hash',
         'user_agent',
         'post_id',
         'user_id',

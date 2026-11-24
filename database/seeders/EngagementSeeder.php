@@ -70,7 +70,7 @@ class EngagementSeeder extends Seeder
         $rows = array_map(fn () => [
             'post_id' => $post->id,
             'user_id' => fake()->boolean(25) ? fake()->randomElement($readerIds) : null,
-            'ip_address' => fake()->ipv4(),
+            'visitor_hash' => fake()->sha256(),
             'user_agent' => fake()->userAgent(),
             'created_at' => $viewedAt = fake()->dateTimeBetween($post->published_at ?? 'now', 'now'),
             'updated_at' => $viewedAt,

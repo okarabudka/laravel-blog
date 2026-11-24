@@ -22,7 +22,9 @@ and authorization through policies instead of checks spread across controllers.
 
 **A blog that works on an empty and on a full database.** The home page shows the latest post, the three posts with
 the most upvotes and recommendations. Signed-in readers get posts from categories they upvoted; guests get the most
-viewed ones. Category pages are paginated, posts link to their real neighbours, and every visit is counted.
+viewed ones. Category pages are paginated, posts link to their real neighbours, and a visit counts once per visitor,
+post and day. Views store a hash with a daily random salt instead of the IP address, so they cannot be traced back
+to an address once the day is over.
 
 **Voting and comments without page reloads.** Livewire components handle upvotes and downvotes, new comments appear
 at once, and authors can delete their own comments. A reader can post five comments a minute; more get HTTP 429.
