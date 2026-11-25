@@ -16,9 +16,6 @@ use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
-    /** Length of post_views.user_agent. */
-    private const int USER_AGENT_LENGTH = 255;
-
     /** Cache key prefix of the daily salt for visitor hashes; the date is appended. */
     private const string VISITOR_SALT_KEY = 'post-views:visitor-salt:';
 
@@ -110,7 +107,6 @@ class PostController extends Controller
         if ($post->isPublished()) {
             PostView::upsert([
                 'visitor_hash' => $this->visitorHash($request),
-                'user_agent' => Str::limit((string) $request->userAgent(), self::USER_AGENT_LENGTH, ''),
                 'post_id' => $post->id,
                 'user_id' => $request->user()?->id,
             ], ['post_id', 'visitor_hash'], ['updated_at']);
