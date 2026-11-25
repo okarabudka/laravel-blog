@@ -18,8 +18,8 @@ test('a guest view is recorded without a user', function () {
 
     withHeader('User-Agent', 'PestBrowser/1.0')->get(route('view', $post))->assertOk();
 
-    expect(PostView::sole()->only(['post_id', 'user_id', 'user_agent']))
-        ->toBe(['post_id' => $post->id, 'user_id' => null, 'user_agent' => 'PestBrowser/1.0']);
+    expect(PostView::sole()->only(['post_id', 'user_id']))
+        ->toBe(['post_id' => $post->id, 'user_id' => null]);
 });
 
 test('a reader view is recorded with the reader', function () {
@@ -61,14 +61,18 @@ test('guests on different addresses and signed-in readers count separately', fun
     expect(PostView::where('post_id', $post->id)->count())->toBe(4);
 });
 
-test('no IP address is stored', function () {
+test('neither the IP address nor the user agent is stored', function () {
     $post = Post::factory()->create();
 
-    withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])->get(route('view', $post))->assertOk();
+    withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+        ->withHeader('User-Agent', 'PestBrowser/1.0')
+        ->get(route('view', $post))->assertOk();
 
     expect(Schema::hasColumn('post_views', 'ip_address'))->toBeFalse()
+        ->and(Schema::hasColumn('post_views', 'user_agent'))->toBeFalse()
         ->and(PostView::sole()->visitor_hash)->toMatch('/^[0-9a-f]{64}$/')
-        ->and(json_encode(PostView::sole()->getAttributes()))->not->toContain('203.0.113.7');
+        ->and(json_encode(PostView::sole()->getAttributes()))->not->toContain('203.0.113.7')
+        ->and(json_encode(PostView::sole()->getAttributes()))->not->toContain('PestBrowser');
 });
 
 test('the migration drops stored IP addresses and keeps every existing view', function () {
@@ -78,7 +82,7 @@ test('the migration drops stored IP addresses and keeps every existing view', fu
 
     $post = Post::factory()->create();
     foreach (['203.0.113.1', '203.0.113.1', '203.0.113.2'] as $ip) {
-        DB::table('post_views')->insert(['post_id' => $post->id, 'ip_address' => $ip, 'user_agent' => 'Old/1.0']);
+        DB::table('post_views')->insert(['post_id' => $post->id, 'ip_address' => $ip]);
     }
 
     $migration->up();
@@ -100,7 +104,7 @@ test('a view is recorded for clients without or with a very long user agent', fu
 
     withHeader('User-Agent', (string) $agent)->get(route('view', $post))->assertOk();
 
-    expect(mb_strlen(PostView::sole()->user_agent))->toBeLessThanOrEqual(255);
+    expect(PostView::count())->toBe(1);
 })->with([
     'none' => [''],
     'long' => [str_repeat('Mozilla/5.0 ', 40)],

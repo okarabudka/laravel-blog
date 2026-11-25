@@ -14,7 +14,6 @@ class PostView extends Model
 
     protected $fillable = [
         'visitor_hash',
-        'user_agent',
         'post_id',
         'user_id',
     ];

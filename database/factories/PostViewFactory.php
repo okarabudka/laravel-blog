@@ -18,7 +18,6 @@ class PostViewFactory extends Factory
     {
         return [
             'visitor_hash' => fake()->unique()->sha256(),
-            'user_agent' => fake()->userAgent(),
             'post_id' => Post::factory(),
             'user_id' => null,
         ];

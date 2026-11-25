@@ -71,7 +71,6 @@ class EngagementSeeder extends Seeder
             'post_id' => $post->id,
             'user_id' => fake()->boolean(25) ? fake()->randomElement($readerIds) : null,
             'visitor_hash' => fake()->sha256(),
-            'user_agent' => fake()->userAgent(),
             'created_at' => $viewedAt = fake()->dateTimeBetween($post->published_at ?? 'now', 'now'),
             'updated_at' => $viewedAt,
         ], range(1, fake()->numberBetween(5, 120)));
