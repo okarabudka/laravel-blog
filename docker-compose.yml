@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:11.4
+    image: mariadb:13.0
     environment:
       TZ: ${TZ:-UTC}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
